@@ -1,0 +1,66 @@
+digest:
+  title: "Morning Intelligence Briefing"
+  timezone: "America/New_York"
+  send_hour: 6
+  target_reading_minutes: 20
+  max_stories: 24
+  max_articles_per_source: 20
+  extraction_limit: 80
+  output_dir: "artifacts/latest"
+  storage_path: "data/newsdigest.sqlite"
+  manual_urls_path: "data/manual_urls.txt"
+  user_agent: "newsdigest/0.1 (+personal morning digest; configure contact email)"
+  request_timeout_seconds: 20
+  lookback_hours: 36
+
+email:
+  provider: "smtp"
+  subject_prefix: "Morning Briefing"
+  attach_pdf: true
+  attach_html: true
+
+summarization:
+  # Use "extractive" for free local summaries or "openai" with OPENAI_API_KEY.
+  provider: "extractive"
+  model: "gpt-4.1-mini"
+  fallback_provider: "extractive"
+  max_words_per_story: 170
+
+ranking:
+  recency_weight: 1.5
+  source_weight: 1.0
+  relevance_weight: 2.0
+  cluster_weight: 1.2
+  analysis_bonus: 0.8
+  market_bonus: 0.5
+  science_bonus: 0.4
+  culture_bonus: 0.4
+
+interests:
+  - artificial intelligence
+  - technology
+  - startups
+  - venture capital
+  - business
+  - markets
+  - geopolitics
+  - science
+  - climate
+  - health
+  - culture
+  - entertainment
+  - media
+  - Hollywood
+  - film
+  - TV
+  - analysis
+  - essays
+  - newsletter
+  - Substack
+
+negative_keywords:
+  - coupon
+  - celebrity gossip
+  - betting odds
+  - horoscope
+

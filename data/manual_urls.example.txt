@@ -1,0 +1,4 @@
+# Copy this file to data/manual_urls.txt and paste one URL per line.
+# The system will fetch only publicly accessible material and will mark failures as limited access.
+https://example.com/interesting-analysis
+

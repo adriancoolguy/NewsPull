@@ -1,0 +1,198 @@
+sources:
+  # Premium or institutionally available sources. These use public RSS, public metadata,
+  # or Google News metadata only. They do not use Harvard credentials or paywall bypasses.
+  - name: "WSJ World News"
+    kind: "rss"
+    url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml"
+    category: "premium"
+    tags: ["business", "markets", "geopolitics"]
+    premium: true
+    limited_access_default: true
+    weight: 1.35
+    max_items: 18
+
+  - name: "WSJ Markets"
+    kind: "rss"
+    url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
+    category: "premium"
+    tags: ["markets", "business"]
+    premium: true
+    limited_access_default: true
+    weight: 1.35
+    max_items: 18
+
+  - name: "Financial Times"
+    kind: "rss"
+    url: "https://www.ft.com/rss/home"
+    category: "premium"
+    tags: ["business", "markets", "geopolitics"]
+    premium: true
+    limited_access_default: true
+    weight: 1.35
+    max_items: 18
+
+  - name: "New York Times Home"
+    kind: "rss"
+    url: "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
+    category: "premium"
+    tags: ["business", "geopolitics", "culture"]
+    premium: true
+    limited_access_default: true
+    weight: 1.25
+    max_items: 16
+
+  - name: "Washington Post Public Metadata"
+    kind: "google_news"
+    query: "site:washingtonpost.com business OR technology OR world"
+    category: "premium"
+    tags: ["business", "technology", "geopolitics"]
+    premium: true
+    limited_access_default: true
+    weight: 1.15
+    max_items: 12
+
+  - name: "The Economist Public Metadata"
+    kind: "google_news"
+    query: "site:economist.com technology OR business OR world"
+    category: "premium"
+    tags: ["business", "geopolitics", "analysis"]
+    premium: true
+    limited_access_default: true
+    weight: 1.2
+    max_items: 12
+
+  # Free or mostly accessible publishers.
+  - name: "AP Top News"
+    kind: "google_news"
+    query: "site:apnews.com top news"
+    category: "news"
+    tags: ["geopolitics", "business"]
+    weight: 1.2
+    max_items: 16
+
+  - name: "BBC News"
+    kind: "rss"
+    url: "http://feeds.bbci.co.uk/news/rss.xml"
+    category: "news"
+    tags: ["geopolitics", "business"]
+    weight: 1.15
+    max_items: 18
+
+  - name: "NPR News"
+    kind: "rss"
+    url: "https://feeds.npr.org/1001/rss.xml"
+    category: "news"
+    tags: ["culture", "health", "science", "geopolitics"]
+    weight: 1.1
+    max_items: 18
+
+  - name: "The Guardian US"
+    kind: "rss"
+    url: "https://www.theguardian.com/us/rss"
+    category: "news"
+    tags: ["geopolitics", "climate", "culture"]
+    weight: 1.05
+    max_items: 18
+
+  - name: "Politico"
+    kind: "rss"
+    url: "https://rss.politico.com/politics-news.xml"
+    category: "news"
+    tags: ["politics", "geopolitics"]
+    weight: 1.05
+    max_items: 15
+
+  - name: "The Verge"
+    kind: "rss"
+    url: "https://www.theverge.com/rss/index.xml"
+    category: "technology"
+    tags: ["technology", "artificial intelligence", "media"]
+    weight: 1.15
+    max_items: 18
+
+  - name: "Ars Technica"
+    kind: "rss"
+    url: "https://feeds.arstechnica.com/arstechnica/index"
+    category: "technology"
+    tags: ["technology", "science", "artificial intelligence"]
+    weight: 1.15
+    max_items: 18
+
+  - name: "TechCrunch"
+    kind: "rss"
+    url: "https://techcrunch.com/feed/"
+    category: "technology"
+    tags: ["startups", "venture capital", "technology", "artificial intelligence"]
+    weight: 1.15
+    max_items: 18
+
+  - name: "Semafor"
+    kind: "rss"
+    url: "https://www.semafor.com/rss"
+    category: "news"
+    tags: ["business", "geopolitics", "media"]
+    weight: 1.1
+    max_items: 14
+
+  - name: "The Hollywood Reporter"
+    kind: "rss"
+    url: "https://www.hollywoodreporter.com/feed/"
+    category: "entertainment"
+    tags: ["Hollywood", "film", "TV", "media", "culture"]
+    weight: 1.1
+    max_items: 16
+
+  - name: "Variety"
+    kind: "rss"
+    url: "https://variety.com/feed/"
+    category: "entertainment"
+    tags: ["Hollywood", "film", "TV", "media", "culture"]
+    weight: 1.1
+    max_items: 16
+
+  - name: "ScienceDaily Top Science"
+    kind: "rss"
+    url: "https://www.sciencedaily.com/rss/top/science.xml"
+    category: "science"
+    tags: ["science", "health", "climate"]
+    weight: 1.0
+    max_items: 14
+
+  - name: "ScienceDaily Top Health"
+    kind: "rss"
+    url: "https://www.sciencedaily.com/rss/top/health.xml"
+    category: "health"
+    tags: ["health", "science"]
+    weight: 1.0
+    max_items: 12
+
+  # Add high-signal newsletters or Substacks as RSS when available.
+  # Substack publications usually expose https://publication.substack.com/feed.
+  - name: "Selected Substacks"
+    kind: "rss"
+    enabled: false
+    url: "https://example.substack.com/feed"
+    category: "newsletter"
+    tags: ["newsletter", "Substack", "analysis", "essays"]
+    weight: 1.25
+    max_items: 10
+
+  # Manual URL intake for links you paste into data/manual_urls.txt.
+  - name: "Manual Reading List"
+    kind: "manual_urls"
+    category: "manual"
+    tags: ["analysis", "essays"]
+    weight: 1.3
+    max_items: 30
+    metadata:
+      path: "data/manual_urls.txt"
+
+  # Optional newsletter ingestion. Configure IMAP secrets if you want this.
+  - name: "Newsletter Inbox"
+    kind: "newsletter_email"
+    enabled: false
+    category: "newsletter"
+    tags: ["newsletter", "analysis"]
+    weight: 1.2
+    max_items: 25
+

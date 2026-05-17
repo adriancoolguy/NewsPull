@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #15171a;
+      --muted: #5c6470;
+      --rule: #d9dee7;
+      --accent: #0f6b5f;
+      --paper: #fbfaf7;
+      --panel: #ffffff;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.55;
+    }
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 22px 80px;
+    }
+    header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 42px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .dek {
+      margin: 0;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+    article {
+      border-bottom: 1px solid var(--rule);
+      padding: 24px 0 28px;
+      break-inside: avoid;
+    }
+    .rank {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 8px 0 10px;
+      font-size: 27px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+    .summary {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+    .why {
+      margin: 0 0 14px;
+      color: #263036;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+    .points {
+      margin: 0 0 14px 20px;
+      padding: 0;
+    }
+    .points li {
+      margin: 5px 0;
+    }
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+    .topic {
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--panel);
+    }
+    .sources {
+      margin-top: 14px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+    .sources a {
+      color: #0958a8;
+      text-decoration: none;
+    }
+    .sources a:hover {
+      text-decoration: underline;
+    }
+    .limited {
+      color: #8a4b00;
+      font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .page {
+        padding: 28px 16px 56px;
+      }
+      h1 {
+        font-size: 33px;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      .summary {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>{{ title }}</h1>
+      <p class="dek">A personalized morning intelligence briefing generated from configured public, newsletter, manual, and legitimately accessible source material.</p>
+      <div class="meta">
+        <span>{{ generated_at.strftime("%A, %B %d, %Y at %I:%M %p %Z") if generated_at.strftime else generated_at }}</span>
+        <span>{{ stories|length }} briefed stories</span>
+        {% if metadata.reading_minutes %}<span>About {{ metadata.reading_minutes }} minutes</span>{% endif %}
+      </div>
+    </header>
+    {% for story in stories %}
+      <article>
+        <div class="rank">Brief {{ loop.index }}{% if story.limited_access %} <span class="limited">Limited access</span>{% endif %}</div>
+        <h2>{{ story.title }}</h2>
+        <p class="summary">{{ story.summary }}</p>
+        <p class="why"><strong>Why it matters:</strong> {{ story.why_it_matters }}</p>
+        {% if story.key_points %}
+          <ul class="points">
+            {% for point in story.key_points %}
+              <li>{{ point }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if story.topics %}
+          <div class="topics">
+            {% for topic in story.topics %}
+              <span class="topic">{{ topic }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="sources">
+          <strong>Sources:</strong>
+          {% for source in story.sources %}
+            <a href="{{ source.url }}">{{ source.name }}</a>{% if source.limited_access %} <span class="limited">(limited)</span>{% endif %}{% if not loop.last %}; {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+  </main>
+</body>
+</html>

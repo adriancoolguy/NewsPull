@@ -1,0 +1,17 @@
+{{ title }}
+Generated {{ generated_at.strftime("%A, %B %d, %Y at %I:%M %p %Z") }}
+
+{% for story in stories %}
+{{ loop.index }}. {{ story.title }}{% if story.limited_access %} [limited access]{% endif %}
+
+{{ story.summary }}
+
+Why it matters: {{ story.why_it_matters }}
+
+Sources:
+{% for source in story.sources %}
+- {{ source.name }}: {{ source.url }}{% if source.limited_access %} (limited){% endif %}
+{% endfor %}
+
+{% endfor %}
+

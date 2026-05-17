@@ -1,0 +1,66 @@
+name: Daily Newsdigest
+
+on:
+  schedule:
+    # GitHub Actions cron is UTC. These two runs cover 6 AM America/New_York
+    # across daylight saving time changes; the app sends only during the local
+    # 6 AM hour for scheduled events.
+    - cron: "0 10 * * *"
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily-newsdigest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      NEWSDIGEST_EMAIL_PROVIDER: ${{ secrets.NEWSDIGEST_EMAIL_PROVIDER || 'smtp' }}
+      NEWSDIGEST_EMAIL_TO: ${{ secrets.NEWSDIGEST_EMAIL_TO }}
+      NEWSDIGEST_EMAIL_FROM: ${{ secrets.NEWSDIGEST_EMAIL_FROM }}
+      NEWSDIGEST_SMTP_HOST: ${{ secrets.NEWSDIGEST_SMTP_HOST }}
+      NEWSDIGEST_SMTP_PORT: ${{ secrets.NEWSDIGEST_SMTP_PORT || '587' }}
+      NEWSDIGEST_SMTP_USERNAME: ${{ secrets.NEWSDIGEST_SMTP_USERNAME }}
+      NEWSDIGEST_SMTP_PASSWORD: ${{ secrets.NEWSDIGEST_SMTP_PASSWORD }}
+      NEWSDIGEST_SMTP_STARTTLS: ${{ secrets.NEWSDIGEST_SMTP_STARTTLS || 'true' }}
+      NEWSDIGEST_RESEND_API_KEY: ${{ secrets.NEWSDIGEST_RESEND_API_KEY }}
+      NEWSDIGEST_SENDGRID_API_KEY: ${{ secrets.NEWSDIGEST_SENDGRID_API_KEY }}
+      NEWSDIGEST_SUMMARIZER_PROVIDER: ${{ secrets.NEWSDIGEST_SUMMARIZER_PROVIDER || 'extractive' }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      NEWSDIGEST_OPENAI_MODEL: ${{ secrets.NEWSDIGEST_OPENAI_MODEL || 'gpt-4.1-mini' }}
+      NEWSDIGEST_IMAP_HOST: ${{ secrets.NEWSDIGEST_IMAP_HOST }}
+      NEWSDIGEST_IMAP_USERNAME: ${{ secrets.NEWSDIGEST_IMAP_USERNAME }}
+      NEWSDIGEST_IMAP_PASSWORD: ${{ secrets.NEWSDIGEST_IMAP_PASSWORD }}
+      NEWSDIGEST_IMAP_MAILBOX: ${{ secrets.NEWSDIGEST_IMAP_MAILBOX || 'INBOX' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Install newsdigest
+        run: python -m pip install -e .
+
+      - name: Run morning digest
+        run: newsdigest run --config config.yaml --sources sources.yaml
+
+      - name: Upload digest artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsdigest-${{ github.run_id }}
+          path: artifacts/latest
+          if-no-files-found: warn
