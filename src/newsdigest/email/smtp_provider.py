@@ -15,7 +15,8 @@ class SMTPEmailProvider(BaseEmailProvider):
         return await asyncio.to_thread(self._send_sync, payload)
 
     def _send_sync(self, payload: EmailPayload) -> SendResult:
-        if not (self.settings.email_to and self.settings.email_from):
+        recipients = self.recipients()
+        if not (recipients and self.settings.email_from):
             raise ValueError("NEWSDIGEST_EMAIL_TO and NEWSDIGEST_EMAIL_FROM are required.")
         if not (self.settings.smtp_host and self.settings.smtp_username and self.settings.smtp_password):
             raise ValueError("SMTP host, username, and password are required.")
@@ -23,7 +24,7 @@ class SMTPEmailProvider(BaseEmailProvider):
         message = EmailMessage()
         message["Subject"] = payload.subject
         message["From"] = self.settings.email_from
-        message["To"] = self.settings.email_to
+        message["To"] = ", ".join(recipients)
         message.set_content(payload.text)
         message.add_alternative(payload.html, subtype="html")
 
@@ -39,6 +40,5 @@ class SMTPEmailProvider(BaseEmailProvider):
             if self.settings.smtp_starttls:
                 smtp.starttls()
             smtp.login(self.settings.smtp_username, self.settings.smtp_password)
-            smtp.send_message(message)
-        return SendResult(provider="smtp", sent=True, message="Email sent via SMTP.")
-
+            smtp.send_message(message, to_addrs=recipients)
+        return SendResult(provider="smtp", sent=True, message=f"Email sent via SMTP to {len(recipients)} recipient(s).")

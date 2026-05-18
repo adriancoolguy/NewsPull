@@ -64,6 +64,12 @@ NEWSDIGEST_SMTP_PASSWORD=your-app-password
 NEWSDIGEST_SMTP_STARTTLS=true
 ```
 
+To send to multiple inboxes, put all recipients in the single `NEWSDIGEST_EMAIL_TO` secret separated by commas or semicolons:
+
+```text
+you@example.com, parent@example.com, friend@example.com
+```
+
 For Gmail or Outlook, use an app password or provider-approved SMTP credential. Do not use your normal account password.
 
 Optional providers:

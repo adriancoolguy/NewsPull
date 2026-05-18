@@ -11,7 +11,8 @@ from newsdigest.models import EmailPayload, SendResult
 
 class ResendEmailProvider(BaseEmailProvider):
     async def send(self, payload: EmailPayload) -> SendResult:
-        if not (self.settings.resend_api_key and self.settings.email_to and self.settings.email_from):
+        recipients = self.recipients()
+        if not (self.settings.resend_api_key and recipients and self.settings.email_from):
             raise ValueError("Resend API key, NEWSDIGEST_EMAIL_TO, and NEWSDIGEST_EMAIL_FROM are required.")
         attachments = []
         for path_value in payload.attachments:
@@ -25,7 +26,7 @@ class ResendEmailProvider(BaseEmailProvider):
                 headers={"Authorization": f"Bearer {self.settings.resend_api_key}"},
                 json={
                     "from": self.settings.email_from,
-                    "to": [self.settings.email_to],
+                    "to": recipients,
                     "subject": payload.subject,
                     "html": payload.html,
                     "text": payload.text,
@@ -34,5 +35,4 @@ class ResendEmailProvider(BaseEmailProvider):
             )
             response.raise_for_status()
             data = response.json()
-        return SendResult(provider="resend", sent=True, message="Email sent via Resend.", provider_id=data.get("id"))
-
+        return SendResult(provider="resend", sent=True, message=f"Email sent via Resend to {len(recipients)} recipient(s).", provider_id=data.get("id"))

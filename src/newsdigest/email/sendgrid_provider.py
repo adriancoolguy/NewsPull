@@ -13,7 +13,8 @@ from newsdigest.models import EmailPayload, SendResult
 
 class SendGridEmailProvider(BaseEmailProvider):
     async def send(self, payload: EmailPayload) -> SendResult:
-        if not (self.settings.sendgrid_api_key and self.settings.email_to and self.settings.email_from):
+        recipients = self.recipients()
+        if not (self.settings.sendgrid_api_key and recipients and self.settings.email_from):
             raise ValueError("SendGrid API key, NEWSDIGEST_EMAIL_TO, and NEWSDIGEST_EMAIL_FROM are required.")
 
         attachments = []
@@ -37,7 +38,7 @@ class SendGridEmailProvider(BaseEmailProvider):
                 "https://api.sendgrid.com/v3/mail/send",
                 headers={"Authorization": f"Bearer {self.settings.sendgrid_api_key}"},
                 json={
-                    "personalizations": [{"to": [{"email": self.settings.email_to}]}],
+                    "personalizations": [{"to": [{"email": recipient} for recipient in recipients]}],
                     "from": {"email": from_email or self.settings.email_from, "name": from_name or "Newsdigest"},
                     "subject": payload.subject,
                     "content": [
@@ -48,4 +49,4 @@ class SendGridEmailProvider(BaseEmailProvider):
                 },
             )
             response.raise_for_status()
-        return SendResult(provider="sendgrid", sent=True, message="Email sent via SendGrid.")
+        return SendResult(provider="sendgrid", sent=True, message=f"Email sent via SendGrid to {len(recipients)} recipient(s).")
