@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 
+from newsdigest.categorization import CATEGORY_ORDER, infer_category
 from newsdigest.models import AppConfig, ArticleCluster, Story, StorySource
 from newsdigest.summarization.base import BaseSummarizer
 from newsdigest.summarization.extractive import ExtractiveSummarizer
@@ -25,6 +26,8 @@ def _cluster_context(cluster: ArticleCluster) -> str:
                     f"Source: {article.source_name}",
                     f"URL: {article.url}",
                     f"Title: {article.title}",
+                    f"Source category: {article.category or 'unspecified'}",
+                    f"Source tags: {', '.join(article.tags) or 'none'}",
                     f"Limited access: {article.limited_access}",
                     f"Available material: {material or 'Only title and URL are available.'}",
                 ]
@@ -46,10 +49,14 @@ class OpenAISummarizer(BaseSummarizer):
         prompt = {
             "role": "user",
             "content": (
-                "Create one polished morning briefing item from the source material below. "
-                "Do not invent facts. If material is limited, say so plainly. "
-                "Return strict JSON with keys: title, summary, why_it_matters, key_points, topics. "
-                f"Keep summary under {config.summarization.max_words_per_story} words.\n\n"
+                "Create one serious morning intelligence briefing item from the source material below. "
+                "Write like an analyst/newsroom editor for a smart reader. Do not invent facts. "
+                "If material is limited, say that in plain English without apologizing. "
+                "The reader should learn what happened, what it means, and what to watch next. "
+                f"Choose category from: {', '.join(CATEGORY_ORDER)}. "
+                f"Keep summary under {config.summarization.max_words_per_story} words. "
+                "Make why_it_matters specific to business, technology, policy, markets, culture, science, or geopolitics as appropriate. "
+                "Avoid generic phrases like 'this matches your interests' or 'multiple sources surfaced it'.\n\n"
                 f"{_cluster_context(cluster)}"
             ),
         }
@@ -61,7 +68,48 @@ class OpenAISummarizer(BaseSummarizer):
                     json={
                         "model": self.model,
                         "input": [prompt],
-                        "text": {"format": {"type": "json_object"}},
+                        "max_output_tokens": 900,
+                        "text": {
+                            "format": {
+                                "type": "json_schema",
+                                "name": "briefing_story",
+                                "strict": True,
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "title": {"type": "string"},
+                                        "category": {"type": "string", "enum": CATEGORY_ORDER},
+                                        "summary": {"type": "string"},
+                                        "why_it_matters": {"type": "string"},
+                                        "background": {"type": "string"},
+                                        "watch_next": {"type": "string"},
+                                        "key_points": {
+                                            "type": "array",
+                                            "items": {"type": "string"},
+                                            "minItems": 2,
+                                            "maxItems": 4,
+                                        },
+                                        "topics": {
+                                            "type": "array",
+                                            "items": {"type": "string"},
+                                            "minItems": 1,
+                                            "maxItems": 6,
+                                        },
+                                    },
+                                    "required": [
+                                        "title",
+                                        "category",
+                                        "summary",
+                                        "why_it_matters",
+                                        "background",
+                                        "watch_next",
+                                        "key_points",
+                                        "topics",
+                                    ],
+                                },
+                            }
+                        },
                     },
                 )
                 response.raise_for_status()
@@ -72,13 +120,30 @@ class OpenAISummarizer(BaseSummarizer):
             return await self.fallback.summarize(cluster, config)
 
         fallback_story = await self.fallback.summarize(cluster, config)
+        summary = str(data.get("summary") or fallback_story.summary)
+        key_points = [str(item) for item in data.get("key_points", fallback_story.key_points)][:4]
+        read_minutes = max(
+            1,
+            round(
+                (
+                    len(summary.split())
+                    + len(str(data.get("why_it_matters") or fallback_story.why_it_matters).split())
+                    + sum(len(point.split()) for point in key_points)
+                )
+                / 220
+            ),
+        )
         return fallback_story.model_copy(
             update={
                 "title": str(data.get("title") or fallback_story.title),
-                "summary": str(data.get("summary") or fallback_story.summary),
+                "category": str(data.get("category") or fallback_story.category or infer_category(cluster.primary)),
+                "summary": summary,
                 "why_it_matters": str(data.get("why_it_matters") or fallback_story.why_it_matters),
-                "key_points": [str(item) for item in data.get("key_points", fallback_story.key_points)][:4],
+                "background": str(data.get("background") or fallback_story.background or ""),
+                "watch_next": str(data.get("watch_next") or fallback_story.watch_next or ""),
+                "key_points": key_points,
                 "topics": [str(item) for item in data.get("topics", fallback_story.topics)][:6],
+                "read_minutes": read_minutes,
                 "sources": [
                     StorySource(
                         name=article.source_name,
@@ -99,4 +164,3 @@ class OpenAISummarizer(BaseSummarizer):
                 if content.get("type") in {"output_text", "text"}:
                     return json.loads(content.get("text", "{}"))
         return {}
-

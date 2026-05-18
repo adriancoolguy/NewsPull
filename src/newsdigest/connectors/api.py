@@ -61,6 +61,7 @@ class ApiConnector(BaseConnector):
                     published_at=published_at,
                     author=_pick(item, "author", "byline"),
                     snippet=_pick(item, "summary", "description", "abstract"),
+                    category=self.source.category,
                     tags=self.source.tags,
                     premium=self.source.premium,
                     limited_access=self.source.limited_access_default,
@@ -69,4 +70,3 @@ class ApiConnector(BaseConnector):
                 )
             )
         return articles
-

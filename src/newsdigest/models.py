@@ -90,7 +90,7 @@ class SummarizationOptions(BaseModel):
     provider: Literal["extractive", "openai", "mock"] = "extractive"
     model: str = "gpt-4.1-mini"
     fallback_provider: Literal["extractive", "mock"] = "extractive"
-    max_words_per_story: int = 170
+    max_words_per_story: int = 260
 
 
 class RankingOptions(BaseModel):
@@ -127,6 +127,7 @@ class Article(BaseModel):
     text: str | None = None
     excerpt: str | None = None
     image_url: str | None = None
+    category: str | None = None
     tags: list[str] = Field(default_factory=list)
     premium: bool = False
     limited_access: bool = False
@@ -152,8 +153,11 @@ class StorySource(BaseModel):
 class Story(BaseModel):
     id: str
     title: str
+    category: str = "Top Briefs"
     summary: str
     why_it_matters: str
+    background: str | None = None
+    watch_next: str | None = None
     key_points: list[str] = Field(default_factory=list)
     topics: list[str] = Field(default_factory=list)
     sources: list[StorySource] = Field(default_factory=list)

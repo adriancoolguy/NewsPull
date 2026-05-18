@@ -73,6 +73,8 @@ def apply_environment_overrides(config: AppConfig, settings: RuntimeSettings) ->
         update.setdefault("email", {})["provider"] = settings.email_provider
     if settings.summarizer_provider:
         update.setdefault("summarization", {})["provider"] = settings.summarizer_provider
+    elif settings.openai_api_key and config.summarization.provider == "extractive":
+        update.setdefault("summarization", {})["provider"] = "openai"
     if settings.openai_model:
         update.setdefault("summarization", {})["model"] = settings.openai_model
 
@@ -91,4 +93,3 @@ def resolve_project_path(path: str | Path, project_root: str | Path | None = Non
         return candidate
     root = Path(project_root or Path.cwd())
     return root / candidate
-

@@ -11,6 +11,7 @@ import httpx
 
 from newsdigest.config import RuntimeSettings, resolve_project_path
 from newsdigest.connectors import CONNECTORS, FetchContext
+from newsdigest.categorization import order_stories
 from newsdigest.dedupe import cluster_articles, dedupe_articles
 from newsdigest.email.console_provider import ConsoleEmailProvider
 from newsdigest.email.resend_provider import ResendEmailProvider
@@ -97,6 +98,7 @@ async def _enrich_articles(config: AppConfig, articles: list[Article]) -> list[A
 async def _summarize_stories(config: AppConfig, runtime: RuntimeSettings, clusters) -> list[Story]:
     summarizer = _summarizer(config, runtime)
     semaphore = asyncio.Semaphore(3 if config.summarization.provider == "openai" else 8)
+    logger.info("Using %s summarizer.", config.summarization.provider)
 
     async def summarize_with_limit(cluster) -> Story:
         async with semaphore:
@@ -138,8 +140,10 @@ async def run_pipeline(
     clusters = cluster_articles(articles)
     ranked_clusters = rank_clusters(clusters, config)[: config.digest.max_stories]
     stories = await _summarize_stories(config, runtime, ranked_clusters) if ranked_clusters else []
+    stories = order_stories(stories)
 
     metadata = _artifact_metadata(stories, len(sources_file.enabled_sources), errors)
+    metadata["summarizer_provider"] = config.summarization.provider
     html, html_path = render_digest_html(
         title=config.digest.title,
         stories=stories,

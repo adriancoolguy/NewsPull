@@ -72,6 +72,7 @@ class RSSConnector(BaseConnector):
                 published_at=_entry_date(entry),
                 author=getattr(entry, "author", None) or entry.get("author"),
                 snippet=_entry_text(entry),
+                category=self.source.category,
                 tags=list({*(self.source.tags or []), *(tag.get("term", "") for tag in entry.get("tags", []))}),
                 premium=self.source.premium,
                 limited_access=self.source.limited_access_default,
@@ -81,4 +82,3 @@ class RSSConnector(BaseConnector):
             articles.append(article)
 
         return articles
-

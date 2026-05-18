@@ -20,11 +20,12 @@ email:
   attach_html: true
 
 summarization:
-  # Use "extractive" for free local summaries or "openai" with OPENAI_API_KEY.
+  # Use "extractive" for free local summaries. If OPENAI_API_KEY is set, the
+  # GitHub workflow automatically upgrades this to "openai" unless overridden.
   provider: "extractive"
   model: "gpt-4.1-mini"
   fallback_provider: "extractive"
-  max_words_per_story: 170
+  max_words_per_story: 260
 
 ranking:
   recency_weight: 1.5
@@ -63,4 +64,3 @@ negative_keywords:
   - celebrity gossip
   - betting odds
   - horoscope
-

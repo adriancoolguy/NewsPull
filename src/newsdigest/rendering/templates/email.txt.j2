@@ -1,12 +1,22 @@
 {{ title }}
 Generated {{ generated_at.strftime("%A, %B %d, %Y at %I:%M %p %Z") }}
 
-{% for story in stories %}
+{% for group in story_groups %}
+{{ group.category }}
+------------------------------
+
+{% for story in group.stories %}
 {{ loop.index }}. {{ story.title }}{% if story.limited_access %} [limited access]{% endif %}
 
 {{ story.summary }}
 
 Why it matters: {{ story.why_it_matters }}
+{% if story.background %}
+Context: {{ story.background }}
+{% endif %}
+{% if story.watch_next %}
+Watch next: {{ story.watch_next }}
+{% endif %}
 
 Sources:
 {% for source in story.sources %}
@@ -14,4 +24,4 @@ Sources:
 {% endfor %}
 
 {% endfor %}
-
+{% endfor %}

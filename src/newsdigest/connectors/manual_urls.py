@@ -38,6 +38,7 @@ class ManualUrlConnector(BaseConnector):
                     title=domain,
                     url=url,
                     canonical_url=canonical,
+                    category=self.source.category,
                     tags=self.source.tags,
                     premium=self.source.premium,
                     limited_access=self.source.limited_access_default,
@@ -46,4 +47,3 @@ class ManualUrlConnector(BaseConnector):
                 )
             )
         return articles
-

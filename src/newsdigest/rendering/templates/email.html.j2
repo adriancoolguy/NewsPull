@@ -4,21 +4,25 @@
   <div style="max-width:760px;margin:0 auto;padding:28px 18px 44px;">
     <h1 style="font-size:34px;line-height:1.1;margin:0 0 8px;">{{ title }}</h1>
     <p style="font-family:Arial,sans-serif;color:#5c6470;margin:0 0 20px;">{{ generated_at.strftime("%A, %B %d, %Y at %I:%M %p %Z") }}. {{ stories|length }} stories.</p>
-    {% for story in stories %}
-      <div style="border-top:1px solid #d9dee7;padding:20px 0;">
-        <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:#0f6b5f;text-transform:uppercase;">Brief {{ loop.index }}{% if story.limited_access %} - Limited access{% endif %}</div>
-        <h2 style="font-size:24px;line-height:1.2;margin:6px 0 8px;">{{ story.title }}</h2>
-        <p style="font-size:17px;margin:0 0 10px;">{{ story.summary }}</p>
-        <p style="font-family:Arial,sans-serif;font-size:14px;color:#263036;margin:0 0 10px;"><strong>Why it matters:</strong> {{ story.why_it_matters }}</p>
-        <p style="font-family:Arial,sans-serif;font-size:13px;margin:0;">
-          <strong>Sources:</strong>
-          {% for source in story.sources %}
-            <a href="{{ source.url }}" style="color:#0958a8;">{{ source.name }}</a>{% if source.limited_access %} (limited){% endif %}{% if not loop.last %}; {% endif %}
-          {% endfor %}
-        </p>
-      </div>
+    {% for group in story_groups %}
+      <h2 style="border-bottom:1px solid #15171a;font-family:Arial,sans-serif;font-size:15px;text-transform:uppercase;margin:28px 0 0;padding-bottom:6px;">{{ group.category }}</h2>
+      {% for story in group.stories %}
+        <div style="border-top:1px solid #d9dee7;padding:20px 0;">
+          <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:#0f6b5f;text-transform:uppercase;">Brief {{ loop.index }}{% if story.limited_access %} - Limited access{% endif %}</div>
+          <h2 style="font-size:24px;line-height:1.2;margin:6px 0 8px;">{{ story.title }}</h2>
+          <p style="font-size:17px;margin:0 0 10px;">{{ story.summary }}</p>
+          <p style="font-family:Arial,sans-serif;font-size:14px;color:#263036;margin:0 0 10px;"><strong>Why it matters:</strong> {{ story.why_it_matters }}</p>
+          {% if story.background %}<p style="font-family:Arial,sans-serif;font-size:14px;color:#30383f;margin:0 0 10px;"><strong>Context:</strong> {{ story.background }}</p>{% endif %}
+          {% if story.watch_next %}<p style="font-family:Arial,sans-serif;font-size:14px;color:#30383f;margin:0 0 10px;"><strong>Watch next:</strong> {{ story.watch_next }}</p>{% endif %}
+          <p style="font-family:Arial,sans-serif;font-size:13px;margin:0;">
+            <strong>Sources:</strong>
+            {% for source in story.sources %}
+              <a href="{{ source.url }}" style="color:#0958a8;">{{ source.name }}</a>{% if source.limited_access %} (limited){% endif %}{% if not loop.last %}; {% endif %}
+            {% endfor %}
+          </p>
+        </div>
+      {% endfor %}
     {% endfor %}
   </div>
 </body>
 </html>
-

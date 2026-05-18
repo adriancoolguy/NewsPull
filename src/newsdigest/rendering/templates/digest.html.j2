@@ -57,6 +57,20 @@
       padding: 24px 0 28px;
       break-inside: avoid;
     }
+    .section {
+      margin-top: 34px;
+    }
+    .section-title {
+      border-bottom: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0;
+      margin: 0;
+      padding-bottom: 7px;
+      text-transform: uppercase;
+    }
     .rank {
       color: var(--accent);
       font-family: Arial, sans-serif;
@@ -80,6 +94,12 @@
       color: #263036;
       font-family: Arial, sans-serif;
       font-size: 15px;
+    }
+    .briefing-note {
+      margin: 0 0 12px;
+      color: #30383f;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
     }
     .points {
       margin: 0 0 14px 20px;
@@ -146,33 +166,44 @@
         {% if metadata.reading_minutes %}<span>About {{ metadata.reading_minutes }} minutes</span>{% endif %}
       </div>
     </header>
-    {% for story in stories %}
-      <article>
-        <div class="rank">Brief {{ loop.index }}{% if story.limited_access %} <span class="limited">Limited access</span>{% endif %}</div>
-        <h2>{{ story.title }}</h2>
-        <p class="summary">{{ story.summary }}</p>
-        <p class="why"><strong>Why it matters:</strong> {{ story.why_it_matters }}</p>
-        {% if story.key_points %}
-          <ul class="points">
-            {% for point in story.key_points %}
-              <li>{{ point }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-        {% if story.topics %}
-          <div class="topics">
-            {% for topic in story.topics %}
-              <span class="topic">{{ topic }}</span>
-            {% endfor %}
-          </div>
-        {% endif %}
-        <div class="sources">
-          <strong>Sources:</strong>
-          {% for source in story.sources %}
-            <a href="{{ source.url }}">{{ source.name }}</a>{% if source.limited_access %} <span class="limited">(limited)</span>{% endif %}{% if not loop.last %}; {% endif %}
-          {% endfor %}
-        </div>
-      </article>
+    {% for group in story_groups %}
+      <section class="section">
+        <h2 class="section-title">{{ group.category }}</h2>
+        {% for story in group.stories %}
+          <article>
+            <div class="rank">Brief {{ loop.index }}{% if story.limited_access %} <span class="limited">Limited access</span>{% endif %}</div>
+            <h2>{{ story.title }}</h2>
+            <p class="summary">{{ story.summary }}</p>
+            <p class="why"><strong>Why it matters:</strong> {{ story.why_it_matters }}</p>
+            {% if story.background %}
+              <p class="briefing-note"><strong>Context:</strong> {{ story.background }}</p>
+            {% endif %}
+            {% if story.key_points %}
+              <ul class="points">
+                {% for point in story.key_points %}
+                  <li>{{ point }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if story.watch_next %}
+              <p class="briefing-note"><strong>Watch next:</strong> {{ story.watch_next }}</p>
+            {% endif %}
+            {% if story.topics %}
+              <div class="topics">
+                {% for topic in story.topics %}
+                  <span class="topic">{{ topic }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="sources">
+              <strong>Sources:</strong>
+              {% for source in story.sources %}
+                <a href="{{ source.url }}">{{ source.name }}</a>{% if source.limited_access %} <span class="limited">(limited)</span>{% endif %}{% if not loop.last %}; {% endif %}
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </section>
     {% endfor %}
   </main>
 </body>

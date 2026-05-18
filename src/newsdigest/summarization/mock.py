@@ -11,8 +11,11 @@ class MockSummarizer(BaseSummarizer):
         return Story(
             id=stable_id("mock", primary.canonical_url),
             title=primary.title,
+            category=primary.category or "Top Briefs",
             summary=f"Mock summary for {primary.title}.",
             why_it_matters="Mock why-it-matters text.",
+            background="Mock background.",
+            watch_next="Mock watch next.",
             key_points=["Mock key point."],
             topics=cluster.topics,
             sources=[
@@ -28,4 +31,3 @@ class MockSummarizer(BaseSummarizer):
             published_at=primary.published_at,
             limited_access=any(article.limited_access for article in cluster.articles),
         )
-

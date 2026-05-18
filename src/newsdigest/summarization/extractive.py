@@ -4,6 +4,7 @@ import re
 from datetime import datetime
 
 from newsdigest.canonicalize import stable_id
+from newsdigest.categorization import infer_category
 from newsdigest.models import AppConfig, Article, ArticleCluster, Story, StorySource
 from newsdigest.summarization.base import BaseSummarizer
 
@@ -34,6 +35,11 @@ def _best_sentences(cluster: ArticleCluster, max_sentences: int = 4) -> list[str
             if len(selected) >= max_sentences:
                 return selected
     return selected
+
+
+def _short_sentence(text: str, fallback: str) -> str:
+    sentences = split_sentences(text)
+    return sentences[0] if sentences else fallback
 
 
 def _source_list(cluster: ArticleCluster) -> list[StorySource]:
@@ -71,15 +77,32 @@ class ExtractiveSummarizer(BaseSummarizer):
 
         limited_count = sum(1 for article in cluster.articles if article.limited_access)
         if limited_count == len(cluster.articles):
-            why = "The available material is limited to public metadata or newsletter snippets, so treat this as a pointer to the original source."
+            why = (
+                "This is included because the headline, source, and topic match your briefing priorities, "
+                "but the available material is limited, so the original link is the authority."
+            )
         elif len(cluster.articles) > 1:
-            why = "Multiple sources surfaced related coverage, which raises the signal that this story belongs in the morning briefing."
+            why = (
+                "Several configured sources surfaced related coverage, which suggests the story has broader "
+                "importance beyond one outlet's framing."
+            )
         else:
-            why = "This matches the configured interest profile and was ranked highly by recency, source weight, and topic relevance."
+            why = (
+                "It ranks highly against your interests and is recent enough to matter for this morning's "
+                "business, technology, policy, or culture context."
+            )
 
-        key_points = sentences[3:6]
+        key_points = sentences[3:7]
         if not key_points:
             key_points = [summary]
+
+        background = _short_sentence(
+            primary.excerpt or primary.snippet or "",
+            "Publicly available context is thin; this item is mainly a signal to open the source.",
+        )
+        watch_next = (
+            "Watch for follow-up reporting, market or policy reactions, and whether other high-signal sources confirm the same frame."
+        )
 
         published_values = [article.published_at for article in cluster.articles if article.published_at]
         published_at = max(published_values) if published_values else None
@@ -87,9 +110,12 @@ class ExtractiveSummarizer(BaseSummarizer):
         return Story(
             id=stable_id(primary.canonical_url, primary.title, str(cluster.score)),
             title=primary.title,
+            category=infer_category(primary),
             summary=summary,
             why_it_matters=why,
-            key_points=key_points[:3],
+            background=background,
+            watch_next=watch_next,
+            key_points=key_points[:4],
             topics=cluster.topics,
             sources=_source_list(cluster),
             score=cluster.score,
@@ -97,4 +123,3 @@ class ExtractiveSummarizer(BaseSummarizer):
             limited_access=limited_count > 0,
             read_minutes=max(1, round((len(summary.split()) + sum(len(point.split()) for point in key_points)) / 220)),
         )
-

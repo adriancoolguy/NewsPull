@@ -81,10 +81,13 @@ NEWSDIGEST_SENDGRID_API_KEY=...
 Optional OpenAI summaries:
 
 ```text
-NEWSDIGEST_SUMMARIZER_PROVIDER=openai
 OPENAI_API_KEY=...
 NEWSDIGEST_OPENAI_MODEL=gpt-4.1-mini
 ```
+
+If `OPENAI_API_KEY` is present, the app automatically uses OpenAI summaries even if `config.yaml` still says `provider: extractive`. Add `NEWSDIGEST_SUMMARIZER_PROVIDER=extractive` only if you want to force the free local summarizer despite having an API key configured.
+
+OpenAI summaries produce richer story briefs with a category section, fuller summary, specific why-it-matters analysis, context, watch-next note, and source links.
 
 ## Schedule Behavior
 
@@ -116,6 +119,7 @@ This project intentionally avoids credentialed scraping.
 - Summaries are grounded in available material and include source links.
 - The app stores metadata, summaries, and links. It does not store or redistribute full copyrighted articles as a product feature.
 - Keep request volume modest. The defaults cap items per source and fetch only a limited number of public pages per run.
+- API keys are fine when they are for a legitimate service you control, such as OpenAI, Resend, SendGrid, a news API, or a dedicated newsletter inbox app password. Browser login cookies, Harvard SSO credentials, publisher passwords, and library proxy sessions are not fine to place in GitHub Secrets.
 
 ## Sources
 
@@ -132,6 +136,33 @@ kind: api
 Substack publications usually expose RSS at `https://publication.substack.com/feed`, per [Substack support](https://support.substack.com/hc/en-us/articles/360038239391-Is-there-an-RSS-feed-for-my-publication). ScienceDaily publishes RSS feeds and terms notes on its [RSS page](https://www.sciencedaily.com/newsfeeds.htm). Ars Technica documents its feeds on its [RSS page](https://arstechnica.com/rss-feeds/).
 
 For premium or Harvard-access publications, use public metadata and limited-access mode unless the publisher provides an official API or feed you are allowed to use.
+
+The digest is sectioned automatically. Source `category` and `tags` help the system place stories into:
+
+- AI & Technology
+- Business & Markets
+- World & Politics
+- Science, Health & Climate
+- Culture, Media & Entertainment
+- Essays & Newsletters
+- Premium & Limited Access
+
+If a story lands in the wrong section, improve the source tags first.
+
+Example generic JSON API source:
+
+```yaml
+- name: "Example News API"
+  kind: "api"
+  enabled: false
+  url: "https://api.example.com/articles"
+  category: "technology"
+  tags: ["technology", "artificial intelligence"]
+  metadata:
+    items_path: "articles"
+```
+
+The generic API connector works with public or already-authorized endpoints that return article-like JSON fields such as `title`, `url`, `summary`, and `published_at`. Add provider-specific API code before using authenticated publisher APIs that need custom signing or token handling.
 
 ## Manual URLs
 

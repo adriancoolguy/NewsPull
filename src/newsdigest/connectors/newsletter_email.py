@@ -73,6 +73,7 @@ class NewsletterEmailConnector(BaseConnector):
                             url=match,
                             canonical_url=canonical,
                             snippet=body[:500],
+                            category=self.source.category,
                             tags=self.source.tags,
                             premium=self.source.premium,
                             limited_access=self.source.limited_access_default,
