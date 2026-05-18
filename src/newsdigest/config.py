@@ -36,6 +36,8 @@ class RuntimeSettings(BaseSettings):
     imap_password: str | None = Field(default=None, alias="NEWSDIGEST_IMAP_PASSWORD")
     imap_mailbox: str = Field(default="INBOX", alias="NEWSDIGEST_IMAP_MAILBOX")
 
+    news_api_key: str | None = Field(default=None, alias="NEWSDIGEST_NEWS_API_KEY")
+
     github_event_name: str | None = Field(default=None, alias="GITHUB_EVENT_NAME")
     log_level: str = Field(default="INFO", alias="NEWSDIGEST_LOG_LEVEL")
 

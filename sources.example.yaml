@@ -196,3 +196,17 @@ sources:
     weight: 1.2
     max_items: 25
 
+  # Optional legitimate source API. Add NEWSDIGEST_NEWS_API_KEY as a GitHub
+  # secret and adapt url/items_path to the API you are allowed to use.
+  - name: "Authenticated News API Example"
+    kind: "api"
+    enabled: false
+    url: "https://api.example.com/articles"
+    category: "technology"
+    tags: ["technology", "artificial intelligence"]
+    weight: 1.1
+    max_items: 20
+    headers:
+      Authorization: "Bearer ${NEWSDIGEST_NEWS_API_KEY}"
+    metadata:
+      items_path: "articles"

@@ -7,12 +7,14 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #15171a;
-      --muted: #5c6470;
-      --rule: #d9dee7;
+      --ink: #171615;
+      --muted: #68635d;
+      --rule: #ddd6cc;
       --accent: #0f6b5f;
-      --paper: #fbfaf7;
-      --panel: #ffffff;
+      --accent-soft: #e7f2ef;
+      --paper: #f7f2ea;
+      --panel: #fffdf8;
+      --gold: #a8701a;
     }
     body {
       margin: 0;
@@ -22,18 +24,27 @@
       line-height: 1.55;
     }
     .page {
-      max-width: 920px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 44px 22px 80px;
+      padding: 34px 22px 80px;
     }
     header {
       border-bottom: 2px solid var(--ink);
-      padding-bottom: 22px;
-      margin-bottom: 28px;
+      padding: 28px 0 22px;
+      margin-bottom: 24px;
+    }
+    .kicker {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+      text-transform: uppercase;
     }
     h1 {
       margin: 0 0 10px;
-      font-size: 42px;
+      font-size: 46px;
       line-height: 1.05;
       letter-spacing: 0;
     }
@@ -41,7 +52,8 @@
       margin: 0;
       color: var(--muted);
       font-family: Arial, sans-serif;
-      font-size: 15px;
+      font-size: 16px;
+      max-width: 720px;
     }
     .meta {
       display: flex;
@@ -52,9 +64,40 @@
       font-family: Arial, sans-serif;
       font-size: 13px;
     }
+    .toc {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      margin: 22px 0 30px;
+      padding: 14px 16px;
+    }
+    .toc-title {
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+    .toc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .toc-list li {
+      background: var(--accent-soft);
+      border-radius: 4px;
+      color: #194c45;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      padding: 4px 8px;
+    }
     article {
       border-bottom: 1px solid var(--rule);
-      padding: 24px 0 28px;
+      padding: 25px 0 30px;
       break-inside: avoid;
     }
     .section {
@@ -64,7 +107,7 @@
       border-bottom: 1px solid var(--ink);
       color: var(--ink);
       font-family: Arial, sans-serif;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0;
       margin: 0;
@@ -81,16 +124,20 @@
     }
     h2 {
       margin: 8px 0 10px;
-      font-size: 27px;
+      font-size: 28px;
       line-height: 1.16;
       letter-spacing: 0;
     }
     .summary {
-      font-size: 18px;
-      margin: 0 0 14px;
+      font-size: 19px;
+      line-height: 1.5;
+      margin: 0 0 16px;
     }
     .why {
+      background: #fff7e8;
+      border-left: 3px solid var(--gold);
       margin: 0 0 14px;
+      padding: 10px 12px;
       color: #263036;
       font-family: Arial, sans-serif;
       font-size: 15px;
@@ -158,14 +205,26 @@
 <body>
   <main class="page">
     <header>
+      <div class="kicker">Personal Intelligence Briefing</div>
       <h1>{{ title }}</h1>
-      <p class="dek">A personalized morning intelligence briefing generated from configured public, newsletter, manual, and legitimately accessible source material.</p>
+      <p class="dek">A categorized briefing from your configured sources, written to explain what happened, why it matters, and what to watch next.</p>
       <div class="meta">
         <span>{{ generated_at.strftime("%A, %B %d, %Y at %I:%M %p %Z") if generated_at.strftime else generated_at }}</span>
         <span>{{ stories|length }} briefed stories</span>
         {% if metadata.reading_minutes %}<span>About {{ metadata.reading_minutes }} minutes</span>{% endif %}
+        {% if metadata.summarizer_provider %}<span>{{ metadata.summarizer_provider|capitalize }} summaries</span>{% endif %}
       </div>
     </header>
+    {% if story_groups %}
+      <nav class="toc">
+        <p class="toc-title">Today's Map</p>
+        <ul class="toc-list">
+          {% for group in story_groups %}
+            <li>{{ group.category }} · {{ group.stories|length }}</li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
     {% for group in story_groups %}
       <section class="section">
         <h2 class="section-title">{{ group.category }}</h2>

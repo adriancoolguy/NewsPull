@@ -5,6 +5,7 @@ from typing import Any
 
 from newsdigest.canonicalize import canonicalize_url, stable_id
 from newsdigest.connectors.base import BaseConnector, FetchContext
+from newsdigest.env_expand import expand_env_mapping, expand_env_value
 from newsdigest.models import Article
 
 
@@ -19,7 +20,11 @@ class ApiConnector(BaseConnector):
     async def fetch(self, context: FetchContext) -> list[Article]:
         if not self.source.url:
             return []
-        response = await context.client.get(self.source.url, headers=self.source.headers, follow_redirects=True)
+        response = await context.client.get(
+            expand_env_value(self.source.url),
+            headers=expand_env_mapping(self.source.headers),
+            follow_redirects=True,
+        )
         response.raise_for_status()
         payload = response.json()
         items = payload

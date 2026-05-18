@@ -30,4 +30,4 @@ def test_rendering_writes_html_text_and_pdf(tmp_path: Path) -> None:
     assert "Test Story" in html
     assert "Test Story" in text
     assert pdf is None or pdf.exists()
-
+    assert story.category in html

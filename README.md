@@ -87,7 +87,13 @@ NEWSDIGEST_OPENAI_MODEL=gpt-4.1-mini
 
 If `OPENAI_API_KEY` is present, the app automatically uses OpenAI summaries even if `config.yaml` still says `provider: extractive`. Add `NEWSDIGEST_SUMMARIZER_PROVIDER=extractive` only if you want to force the free local summarizer despite having an API key configured.
 
-OpenAI summaries produce richer story briefs with a category section, fuller summary, specific why-it-matters analysis, context, watch-next note, and source links.
+OpenAI summaries produce richer story briefs with a category section, fuller summary, specific why-it-matters analysis, context, watch-next note, and source links. In the Actions log, look for:
+
+```text
+Using openai summarizer.
+```
+
+If you see `Using extractive summarizer`, GitHub does not have the `OPENAI_API_KEY` secret or `NEWSDIGEST_SUMMARIZER_PROVIDER` is forcing `extractive`.
 
 ## Schedule Behavior
 
@@ -158,11 +164,21 @@ Example generic JSON API source:
   url: "https://api.example.com/articles"
   category: "technology"
   tags: ["technology", "artificial intelligence"]
+  headers:
+    Authorization: "Bearer ${NEWSDIGEST_NEWS_API_KEY}"
   metadata:
     items_path: "articles"
 ```
 
-The generic API connector works with public or already-authorized endpoints that return article-like JSON fields such as `title`, `url`, `summary`, and `published_at`. Add provider-specific API code before using authenticated publisher APIs that need custom signing or token handling.
+The generic API connector expands `${ENV_VAR}` placeholders in `url` and `headers` from GitHub Secrets. For the example above, add one repository secret:
+
+```text
+NEWSDIGEST_NEWS_API_KEY=your-legitimate-api-token
+```
+
+The generic API connector works with public or token-authorized endpoints that return article-like JSON fields such as `title`, `url`, `summary`, and `published_at`. Add provider-specific API code before using authenticated publisher APIs that need custom signing or nonstandard token handling.
+
+This is different from logging into FT/WSJ/Harvard in a browser. GitHub Actions can use legitimate API tokens and newsletter inbox app passwords, but it should not use personal login cookies or institutional browser sessions.
 
 ## Manual URLs
 

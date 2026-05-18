@@ -8,6 +8,7 @@ import feedparser
 
 from newsdigest.canonicalize import canonicalize_url, stable_id
 from newsdigest.connectors.base import BaseConnector, FetchContext
+from newsdigest.env_expand import expand_env_mapping, expand_env_value
 from newsdigest.models import Article
 
 
@@ -47,8 +48,8 @@ class RSSConnector(BaseConnector):
             return []
 
         response = await context.client.get(
-            self.source.url,
-            headers=self.source.headers,
+            expand_env_value(self.source.url),
+            headers=expand_env_mapping(self.source.headers),
             follow_redirects=True,
         )
         response.raise_for_status()
